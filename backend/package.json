@@ -1,0 +1,26 @@
+{
+  "name": "bugtrack-server",
+  "version": "1.0.0",
+  "description": "BugTrack - Modern Bug Reporting Platform Backend",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": [
+    "bug-tracking",
+    "issue-reporting",
+    "real-time",
+    "websocket"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2",
+    "cors": "^2.8.5",
+    "nodemailer": "^6.9.7",
+    "ws": "^8.14.2"
+  },
+  "devDependencies": {}
+}

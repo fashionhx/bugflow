@@ -1,0 +1,1369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BugTrack - Modern Bug Reporting Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica', 'Arial', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+        }
+
+        .container-main {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        header {
+            background: white;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            padding: 1.5rem 0;
+            margin-bottom: 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        .logo {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: #0066ff;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .nav-btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-size: 1rem;
+            border-radius: 0.5rem;
+            transition: all 0.3s;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .nav-btn.active {
+            background: #0066ff;
+            color: white;
+        }
+
+        .nav-btn:hover:not(.active) {
+            background: #f0f0f0;
+        }
+
+        .view-section {
+            display: none;
+        }
+
+        .view-section.active {
+            display: block;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #333;
+            font-size: 0.95rem;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: 0.5rem;
+            font-family: inherit;
+            font-size: 1rem;
+            transition: all 0.2s;
+        }
+
+        input[type="text"]:focus,
+        input[type="email"]:focus,
+        textarea:focus,
+        select:focus {
+            outline: none;
+            border-color: #0066ff;
+            box-shadow: 0 0 0 3px rgba(0, 102, 255, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .button {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: #0066ff;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #0052cc;
+            box-shadow: 0 4px 12px rgba(0, 102, 255, 0.3);
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .card {
+            background: white;
+            border-radius: 0.75rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 0.25rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .badge-low {
+            background: #e3f2fd;
+            color: #1565c0;
+        }
+
+        .badge-medium {
+            background: #fff3e0;
+            color: #e65100;
+        }
+
+        .badge-high {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .badge-new {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .badge-in-progress {
+            background: #fff3e0;
+            color: #e65100;
+        }
+
+        .badge-resolved {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .grid {
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        .grid-2 {
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        }
+
+        .bug-item {
+            background: white;
+            border: 1px solid #f0f0f0;
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            transition: all 0.2s;
+        }
+
+        .bug-item:hover {
+            border-color: #0066ff;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .bug-id {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #0066ff;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .bug-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #333;
+            margin: 0.5rem 0;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .bug-meta {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .meta-item {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .meta-label {
+            font-size: 0.75rem;
+            color: #999;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .meta-value {
+            font-size: 0.95rem;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .filters {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-input {
+            min-width: 200px;
+        }
+
+        .filter-input select {
+            width: 100%;
+        }
+
+        .admin-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #0066ff;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 0.5rem;
+        }
+
+        .chart-container {
+            background: white;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            margin-bottom: 1.5rem;
+        }
+
+        .chart-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 1rem;
+        }
+
+        .bar-chart {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-around;
+            height: 250px;
+            gap: 1rem;
+        }
+
+        .bar {
+            flex: 1;
+            background: linear-gradient(180deg, #0066ff 0%, #0052cc 100%);
+            border-radius: 0.25rem 0.25rem 0 0;
+            position: relative;
+            min-width: 50px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 0.9rem;
+            padding-bottom: 0.5rem;
+        }
+
+        .bar-label {
+            position: absolute;
+            bottom: -1.5rem;
+            font-size: 0.85rem;
+            color: #666;
+            white-space: nowrap;
+            width: 100%;
+            text-align: center;
+        }
+
+        .confirmation-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .confirmation-modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 0.75rem;
+            padding: 2rem;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(-20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 0.5rem;
+            text-align: center;
+        }
+
+        .modal-text {
+            color: #666;
+            margin-bottom: 1rem;
+            text-align: center;
+            line-height: 1.6;
+        }
+
+        .bug-id-display {
+            background: #f5f5f5;
+            border: 2px solid #0066ff;
+            border-radius: 0.5rem;
+            padding: 1rem;
+            margin: 1rem 0;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #0066ff;
+            text-align: center;
+            font-family: monospace;
+            letter-spacing: 0.1em;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .modal-actions button {
+            flex: 1;
+        }
+
+        .file-upload {
+            border: 2px dashed #ddd;
+            border-radius: 0.5rem;
+            padding: 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: #f9f9f9;
+        }
+
+        .file-upload:hover {
+            border-color: #0066ff;
+            background: #f0f7ff;
+        }
+
+        .file-upload.dragover {
+            border-color: #0066ff;
+            background: #f0f7ff;
+        }
+
+        .upload-text {
+            color: #666;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+
+        .upload-hint {
+            font-size: 0.85rem;
+            color: #999;
+        }
+
+        .screenshot-preview {
+            margin-top: 1rem;
+            text-align: center;
+        }
+
+        .preview-image {
+            max-width: 100%;
+            max-height: 200px;
+            border-radius: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 0.75rem;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .admin-table th {
+            background: #f5f5f5;
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            color: #666;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .admin-table td {
+            padding: 1rem;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .admin-table tr:hover {
+            background: #f9f9f9;
+        }
+
+        .table-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .action-btn {
+            padding: 0.4rem 0.8rem;
+            font-size: 0.85rem;
+            border-radius: 0.4rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .action-btn-edit {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .action-btn-edit:hover {
+            background: #bbdefb;
+        }
+
+        .modal-select,
+        .modal-textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: 0.5rem;
+            font-family: inherit;
+            font-size: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .modal-select:focus,
+        .modal-textarea:focus {
+            outline: none;
+            border-color: #0066ff;
+            box-shadow: 0 0 0 3px rgba(0, 102, 255, 0.1);
+        }
+
+        .edit-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .edit-modal.show {
+            display: flex;
+        }
+
+        .edit-modal-content {
+            background: white;
+            border-radius: 0.75rem;
+            padding: 2rem;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .close-modal {
+            float: right;
+            font-size: 1.5rem;
+            color: #999;
+            cursor: pointer;
+            background: none;
+            border: none;
+            padding: 0;
+        }
+
+        .close-modal:hover {
+            color: #333;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: #999;
+        }
+
+        .empty-state-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .empty-state-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #666;
+            margin-bottom: 0.5rem;
+        }
+
+        .empty-state-text {
+            color: #999;
+            margin-bottom: 1.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+
+            .nav-tabs {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .card {
+                padding: 1.5rem;
+            }
+
+            .admin-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .filters {
+                flex-direction: column;
+            }
+
+            .filter-input {
+                min-width: 100%;
+            }
+
+            .admin-table {
+                font-size: 0.9rem;
+            }
+
+            .admin-table th,
+            .admin-table td {
+                padding: 0.75rem;
+            }
+
+            .bar-chart {
+                height: 200px;
+            }
+
+            .modal-content,
+            .edit-modal-content {
+                width: 95%;
+                max-height: 90vh;
+            }
+        }
+
+        .success-message {
+            background: #e8f5e9;
+            border: 1px solid #4caf50;
+            color: #2e7d32;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin-bottom: 1rem;
+            display: none;
+        }
+
+        .success-message.show {
+            display: block;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 1rem;
+            height: 1rem;
+            border: 2px solid #f0f0f0;
+            border-top: 2px solid #0066ff;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 0.75rem;
+            height: 0.75rem;
+            border-radius: 50%;
+            margin-right: 0.5rem;
+        }
+
+        .status-online {
+            background: #4caf50;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <div class="logo">
+                🐛 BugTrack
+            </div>
+            <nav class="nav-tabs">
+                <button class="nav-btn active" onclick="switchView('user')">Report Bug</button>
+                <button class="nav-btn" onclick="switchView('tracker')">Track Bugs</button>
+                <button class="nav-btn" onclick="switchView('admin')">Admin Dashboard</button>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container-main">
+        <!-- User Report Bug View -->
+        <div id="user-view" class="view-section active">
+            <div class="card">
+                <div class="card-header">
+                    <h1 class="card-title">Report a Bug</h1>
+                </div>
+
+                <form id="bug-form" onsubmit="handleSubmitBug(event)">
+                    <div class="form-group">
+                        <label for="bug-title">Bug Title *</label>
+                        <input type="text" id="bug-title" name="title" required placeholder="Brief description of the issue">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="bug-description">Detailed Description *</label>
+                        <textarea id="bug-description" name="description" required placeholder="Explain the bug in detail, including what you expected to happen"></textarea>
+                    </div>
+
+                    <div class="grid grid-2">
+                        <div class="form-group">
+                            <label for="bug-severity">Severity *</label>
+                            <select id="bug-severity" name="severity" required>
+                                <option value="">Select severity</option>
+                                <option value="low">Low - Minor issue</option>
+                                <option value="medium">Medium - Affects functionality</option>
+                                <option value="high">High - Critical issue</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="bug-category">Category</label>
+                            <select id="bug-category" name="category">
+                                <option value="">Select category</option>
+                                <option value="ui">UI/UX</option>
+                                <option value="performance">Performance</option>
+                                <option value="security">Security</option>
+                                <option value="compatibility">Compatibility</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="bug-steps">Steps to Reproduce</label>
+                        <textarea id="bug-steps" name="steps" placeholder="1. Do this...&#10;2. Then this...&#10;3. Bug happens when..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="user-email">Your Email *</label>
+                        <input type="email" id="user-email" name="email" required placeholder="you@example.com">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Attach Screenshot (Optional)</label>
+                        <div class="file-upload" id="file-upload" ondrop="handleFileDrop(event)" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)">
+                            <div class="upload-text">📸 Drag and drop your screenshot here</div>
+                            <div class="upload-hint">or click to browse (PNG, JPG, GIF max 5MB)</div>
+                            <input type="file" id="bug-screenshot" accept="image/*" onchange="handleFileSelect(event)" style="display: none;">
+                        </div>
+                        <div class="screenshot-preview" id="screenshot-preview"></div>
+                    </div>
+
+                    <button type="submit" class="button btn-primary">
+                        <span>Submit Bug Report</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Bug Tracker View -->
+        <div id="tracker-view" class="view-section">
+            <div class="card">
+                <div class="card-header">
+                    <h1 class="card-title">Track Your Bugs</h1>
+                </div>
+
+                <div class="filters">
+                    <div class="filter-input">
+                        <input type="text" id="tracker-search" placeholder="Search by Bug ID or Title" onkeyup="filterTrackerBugs()">
+                    </div>
+                    <div class="filter-input">
+                        <select id="tracker-status" onchange="filterTrackerBugs()">
+                            <option value="">All Statuses</option>
+                            <option value="new">New</option>
+                            <option value="in-progress">In Progress</option>
+                            <option value="resolved">Resolved</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="tracker-list" class="grid grid-2"></div>
+            </div>
+        </div>
+
+        <!-- Admin Dashboard View -->
+        <div id="admin-view" class="view-section">
+            <div class="admin-grid">
+                <div class="stat-card">
+                    <div class="stat-number" id="stat-total">0</div>
+                    <div class="stat-label">Total Bugs</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="stat-new">0</div>
+                    <div class="stat-label">New Bugs</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="stat-inprogress">0</div>
+                    <div class="stat-label">In Progress</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="stat-resolved">0</div>
+                    <div class="stat-label">Resolved</div>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <div class="chart-title">Bug Distribution by Severity</div>
+                <div class="bar-chart" id="severity-chart"></div>
+            </div>
+
+            <div class="chart-container">
+                <div class="chart-title">Bug Distribution by Status</div>
+                <div class="bar-chart" id="status-chart"></div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h1 class="card-title">All Bug Reports</h1>
+                </div>
+
+                <div class="filters">
+                    <div class="filter-input">
+                        <input type="text" id="admin-search" placeholder="Search bugs..." onkeyup="filterAdminBugs()">
+                    </div>
+                    <div class="filter-input">
+                        <select id="admin-severity" onchange="filterAdminBugs()">
+                            <option value="">All Severities</option>
+                            <option value="low">Low</option>
+                            <option value="medium">Medium</option>
+                            <option value="high">High</option>
+                        </select>
+                    </div>
+                    <div class="filter-input">
+                        <select id="admin-status" onchange="filterAdminBugs()">
+                            <option value="">All Statuses</option>
+                            <option value="new">New</option>
+                            <option value="in-progress">In Progress</option>
+                            <option value="resolved">Resolved</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="admin-table-container"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirmation Modal -->
+    <div id="confirmation-modal" class="confirmation-modal">
+        <div class="modal-content">
+            <div class="modal-icon">✅</div>
+            <h2 class="modal-title">Bug Report Submitted!</h2>
+            <p class="modal-text">Your bug report has been successfully submitted. You will receive an email confirmation shortly.</p>
+            <div class="bug-id-display" id="modal-bug-id">BUG-000001</div>
+            <p class="modal-text" style="font-size: 0.9rem; margin-top: 1rem;">Save your Bug ID to track the status of your report.</p>
+            <div class="modal-actions">
+                <button class="button btn-secondary" onclick="closeConfirmationModal()">Close</button>
+                <button class="button btn-primary" onclick="submitAnother()">Submit Another</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Bug Modal (Admin) -->
+    <div id="edit-modal" class="edit-modal">
+        <div class="edit-modal-content">
+            <button class="close-modal" onclick="closeEditModal()">&times;</button>
+            <h2 class="card-title" style="margin-top: 0;">Edit Bug Report</h2>
+
+            <form id="edit-form" onsubmit="handleSaveEdit(event)">
+                <div style="margin-bottom: 1rem;">
+                    <label style="font-weight: 600; color: #666;">Bug ID</label>
+                    <div style="padding: 0.75rem; background: #f5f5f5; border-radius: 0.5rem; font-family: monospace; color: #0066ff; font-weight: 700;" id="edit-bug-id">BUG-000001</div>
+                </div>
+
+                <div style="margin-bottom: 1rem;">
+                    <label style="font-weight: 600; color: #666;">Status</label>
+                    <select id="edit-status" class="modal-select" required>
+                        <option value="new">New</option>
+                        <option value="in-progress">In Progress</option>
+                        <option value="resolved">Resolved</option>
+                    </select>
+                </div>
+
+                <div style="margin-bottom: 1rem;">
+                    <label style="font-weight: 600; color: #666;">Assign To</label>
+                    <select id="edit-assignee" class="modal-select">
+                        <option value="">Unassigned</option>
+                        <option value="John Doe">John Doe</option>
+                        <option value="Jane Smith">Jane Smith</option>
+                        <option value="Mike Johnson">Mike Johnson</option>
+                        <option value="Sarah Lee">Sarah Lee</option>
+                    </select>
+                </div>
+
+                <div style="margin-bottom: 1rem;">
+                    <label style="font-weight: 600; color: #666;">Add Notes</label>
+                    <textarea id="edit-notes" class="modal-textarea" placeholder="Add internal notes about this bug..."></textarea>
+                </div>
+
+                <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+                    <button type="button" class="button btn-secondary" style="flex: 1;" onclick="closeEditModal()">Cancel</button>
+                    <button type="submit" class="button btn-primary" style="flex: 1;">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:3000';
+        let allBugs = [];
+        let currentEditId = null;
+        let ws = null;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            initWebSocket();
+            loadBugs();
+            setupFileUpload();
+        });
+
+        // WebSocket Connection
+        function initWebSocket() {
+            try {
+                ws = new WebSocket('ws://localhost:3000');
+                ws.onmessage = function(event) {
+                    const data = JSON.parse(event.data);
+                    if (data.type === 'bug-update') {
+                        loadBugs();
+                    }
+                };
+                ws.onerror = function() {
+                    console.log('WebSocket connection failed, will use polling');
+                };
+            } catch (e) {
+                console.log('WebSocket not available, using polling');
+            }
+        }
+
+        // Load bugs from API
+        async function loadBugs() {
+            try {
+                const response = await fetch(`${API_URL}/api/bugs`);
+                if (response.ok) {
+                    allBugs = await response.json();
+                    renderTrackerBugs();
+                    renderAdminDashboard();
+                }
+            } catch (e) {
+                console.log('Using mock data');
+                // Mock data for demo
+                allBugs = [
+                    { id: 'BUG-001', title: 'Login button not responding', description: 'The login button on the homepage does not respond to clicks', severity: 'high', status: 'in-progress', category: 'ui', email: 'user@example.com', timestamp: new Date().toISOString(), assignee: 'John Doe', notes: 'Working on fix' },
+                    { id: 'BUG-002', title: 'Slow page load time', description: 'Page takes too long to load on mobile devices', severity: 'medium', status: 'new', category: 'performance', email: 'user@example.com', timestamp: new Date().toISOString() },
+                    { id: 'BUG-003', title: 'Typo in header', description: 'Word "Feature" is misspelled as "Feture"', severity: 'low', status: 'resolved', category: 'ui', email: 'user@example.com', timestamp: new Date().toISOString() }
+                ];
+                renderTrackerBugs();
+                renderAdminDashboard();
+            }
+        }
+
+        // File upload handlers
+        function setupFileUpload() {
+            const fileUpload = document.getElementById('file-upload');
+            fileUpload.addEventListener('click', () => {
+                document.getElementById('bug-screenshot').click();
+            });
+        }
+
+        function handleDragOver(e) {
+            e.preventDefault();
+            document.getElementById('file-upload').classList.add('dragover');
+        }
+
+        function handleDragLeave(e) {
+            document.getElementById('file-upload').classList.remove('dragover');
+        }
+
+        function handleFileDrop(e) {
+            e.preventDefault();
+            document.getElementById('file-upload').classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFileSelect({ target: { files } });
+            }
+        }
+
+        function handleFileSelect(e) {
+            const file = e.target.files[0];
+            if (file && file.type.startsWith('image/') && file.size <= 5 * 1024 * 1024) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    const preview = document.getElementById('screenshot-preview');
+                    preview.innerHTML = `
+                        <div>
+                            <img src="${event.target.result}" class="preview-image">
+                            <p style="margin-top: 0.5rem; font-size: 0.9rem; color: #666;">${file.name}</p>
+                        </div>
+                    `;
+                };
+                reader.readAsDataURL(file);
+            } else {
+                alert('Please select an image file (PNG, JPG, GIF) smaller than 5MB');
+            }
+        }
+
+        // Form submission
+        async function handleSubmitBug(e) {
+            e.preventDefault();
+
+            const bugData = {
+                title: document.getElementById('bug-title').value,
+                description: document.getElementById('bug-description').value,
+                severity: document.getElementById('bug-severity').value,
+                category: document.getElementById('bug-category').value,
+                steps: document.getElementById('bug-steps').value,
+                email: document.getElementById('user-email').value,
+                screenshot: document.getElementById('screenshot-preview').innerHTML ? 'included' : null
+            };
+
+            try {
+                const response = await fetch(`${API_URL}/api/bugs`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(bugData)
+                });
+
+                if (response.ok) {
+                    const result = await response.json();
+                    showConfirmationModal(result.id);
+                    document.getElementById('bug-form').reset();
+                    document.getElementById('screenshot-preview').innerHTML = '';
+                    loadBugs();
+                }
+            } catch (e) {
+                // Mock submission for demo
+                const bugId = 'BUG-' + String(Math.floor(Math.random() * 100000)).padStart(6, '0');
+                showConfirmationModal(bugId);
+                document.getElementById('bug-form').reset();
+                document.getElementById('screenshot-preview').innerHTML = '';
+                allBugs.push({
+                    id: bugId,
+                    ...bugData,
+                    status: 'new',
+                    timestamp: new Date().toISOString()
+                });
+                loadBugs();
+            }
+        }
+
+        // Modal handlers
+        function showConfirmationModal(bugId) {
+            document.getElementById('modal-bug-id').textContent = bugId;
+            document.getElementById('confirmation-modal').classList.add('show');
+        }
+
+        function closeConfirmationModal() {
+            document.getElementById('confirmation-modal').classList.remove('show');
+        }
+
+        function submitAnother() {
+            closeConfirmationModal();
+            switchView('user');
+        }
+
+        // Tab switching
+        function switchView(view) {
+            document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+
+            document.getElementById(view + '-view').classList.add('active');
+            event.target.classList.add('active');
+
+            if (view === 'tracker') {
+                renderTrackerBugs();
+            } else if (view === 'admin') {
+                renderAdminDashboard();
+            }
+        }
+
+        // Tracker rendering
+        function renderTrackerBugs() {
+            const container = document.getElementById('tracker-list');
+            const filtered = allBugs.filter(b => b.email === document.getElementById('user-email').value || document.getElementById('user-email').value === '');
+
+            if (filtered.length === 0) {
+                container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📋</div><div class="empty-state-title">No bugs found</div><div class="empty-state-text">Enter your email and submit a bug report to see it here</div></div>';
+                return;
+            }
+
+            container.innerHTML = filtered.map(bug => `
+                <div class="bug-item">
+                    <div class="bug-id">${bug.id}</div>
+                    <div class="bug-title">${bug.title}</div>
+                    <div class="bug-meta">
+                        <div class="meta-item">
+                            <div class="meta-label">Status</div>
+                            <div><span class="badge badge-${bug.status.replace(' ', '-')}">${bug.status}</span></div>
+                        </div>
+                        <div class="meta-item">
+                            <div class="meta-label">Severity</div>
+                            <div><span class="badge badge-${bug.severity}">${bug.severity}</span></div>
+                        </div>
+                        <div class="meta-item">
+                            <div class="meta-label">Assigned To</div>
+                            <div class="meta-value">${bug.assignee || 'Unassigned'}</div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function filterTrackerBugs() {
+            renderTrackerBugs();
+        }
+
+        // Admin dashboard
+        function renderAdminDashboard() {
+            // Stats
+            const stats = {
+                total: allBugs.length,
+                new: allBugs.filter(b => b.status === 'new').length,
+                inprogress: allBugs.filter(b => b.status === 'in-progress').length,
+                resolved: allBugs.filter(b => b.status === 'resolved').length
+            };
+
+            document.getElementById('stat-total').textContent = stats.total;
+            document.getElementById('stat-new').textContent = stats.new;
+            document.getElementById('stat-inprogress').textContent = stats.inprogress;
+            document.getElementById('stat-resolved').textContent = stats.resolved;
+
+            // Severity chart
+            const severityData = {
+                low: allBugs.filter(b => b.severity === 'low').length,
+                medium: allBugs.filter(b => b.severity === 'medium').length,
+                high: allBugs.filter(b => b.severity === 'high').length
+            };
+
+            const maxSeverity = Math.max(...Object.values(severityData), 1);
+            document.getElementById('severity-chart').innerHTML = Object.entries(severityData).map(([key, val]) => `
+                <div class="bar" style="height: ${(val / maxSeverity) * 100}%">
+                    ${val}
+                    <div class="bar-label">${key}</div>
+                </div>
+            `).join('');
+
+            // Status chart
+            const statusData = {
+                new: stats.new,
+                'in-progress': stats.inprogress,
+                resolved: stats.resolved
+            };
+
+            const maxStatus = Math.max(...Object.values(statusData), 1);
+            document.getElementById('status-chart').innerHTML = Object.entries(statusData).map(([key, val]) => `
+                <div class="bar" style="height: ${(val / maxStatus) * 100}%">
+                    ${val}
+                    <div class="bar-label">${key}</div>
+                </div>
+            `).join('');
+
+            // Table
+            renderAdminTable();
+        }
+
+        function renderAdminTable() {
+            const container = document.getElementById('admin-table-container');
+
+            if (allBugs.length === 0) {
+                container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📊</div><div class="empty-state-title">No bugs yet</div><div class="empty-state-text">Bugs will appear here as they are submitted</div></div>';
+                return;
+            }
+
+            container.innerHTML = `
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Bug ID</th>
+                            <th>Title</th>
+                            <th>Severity</th>
+                            <th>Status</th>
+                            <th>Assigned To</th>
+                            <th>Submitted</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${allBugs.map(bug => `
+                            <tr>
+                                <td><strong>${bug.id}</strong></td>
+                                <td>${bug.title}</td>
+                                <td><span class="badge badge-${bug.severity}">${bug.severity}</span></td>
+                                <td><span class="badge badge-${bug.status.replace(' ', '-')}">${bug.status}</span></td>
+                                <td>${bug.assignee || 'Unassigned'}</td>
+                                <td>${new Date(bug.timestamp).toLocaleDateString()}</td>
+                                <td>
+                                    <div class="table-actions">
+                                        <button class="action-btn action-btn-edit" onclick="openEditModal('${bug.id}')">Edit</button>
+                                    </div>
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        function filterAdminBugs() {
+            const search = document.getElementById('admin-search').value.toLowerCase();
+            const severity = document.getElementById('admin-severity').value;
+            const status = document.getElementById('admin-status').value;
+
+            const filtered = allBugs.filter(b =>
+                (b.title.toLowerCase().includes(search) || b.id.toLowerCase().includes(search)) &&
+                (!severity || b.severity === severity) &&
+                (!status || b.status === status)
+            );
+
+            const container = document.getElementById('admin-table-container');
+            if (filtered.length === 0) {
+                container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">🔍</div><div class="empty-state-title">No bugs match your filters</div></div>';
+                return;
+            }
+
+            container.innerHTML = `
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Bug ID</th>
+                            <th>Title</th>
+                            <th>Severity</th>
+                            <th>Status</th>
+                            <th>Assigned To</th>
+                            <th>Submitted</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${filtered.map(bug => `
+                            <tr>
+                                <td><strong>${bug.id}</strong></td>
+                                <td>${bug.title}</td>
+                                <td><span class="badge badge-${bug.severity}">${bug.severity}</span></td>
+                                <td><span class="badge badge-${bug.status.replace(' ', '-')}">${bug.status}</span></td>
+                                <td>${bug.assignee || 'Unassigned'}</td>
+                                <td>${new Date(bug.timestamp).toLocaleDateString()}</td>
+                                <td>
+                                    <div class="table-actions">
+                                        <button class="action-btn action-btn-edit" onclick="openEditModal('${bug.id}')">Edit</button>
+                                    </div>
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        // Edit modal
+        function openEditModal(bugId) {
+            currentEditId = bugId;
+            const bug = allBugs.find(b => b.id === bugId);
+
+            if (bug) {
+                document.getElementById('edit-bug-id').textContent = bug.id;
+                document.getElementById('edit-status').value = bug.status;
+                document.getElementById('edit-assignee').value = bug.assignee || '';
+                document.getElementById('edit-notes').value = bug.notes || '';
+                document.getElementById('edit-modal').classList.add('show');
+            }
+        }
+
+        function closeEditModal() {
+            document.getElementById('edit-modal').classList.remove('show');
+            currentEditId = null;
+        }
+
+        async function handleSaveEdit(e) {
+            e.preventDefault();
+
+            const updates = {
+                status: document.getElementById('edit-status').value,
+                assignee: document.getElementById('edit-assignee').value,
+                notes: document.getElementById('edit-notes').value
+            };
+
+            try {
+                const response = await fetch(`${API_URL}/api/bugs/${currentEditId}`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(updates)
+                });
+
+                if (response.ok) {
+                    loadBugs();
+                    closeEditModal();
+                    if (ws && ws.readyState === WebSocket.OPEN) {
+                        ws.send(JSON.stringify({ type: 'bug-update', bugId: currentEditId }));
+                    }
+                }
+            } catch (e) {
+                // Mock update
+                const bugIndex = allBugs.findIndex(b => b.id === currentEditId);
+                if (bugIndex !== -1) {
+                    allBugs[bugIndex] = { ...allBugs[bugIndex], ...updates };
+                    loadBugs();
+                    closeEditModal();
+                }
+            }
+        }
+
+        // Periodic refresh
+        setInterval(loadBugs, 5000);
+    </script>
+</body>
+</html>
